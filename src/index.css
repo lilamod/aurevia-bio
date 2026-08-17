@@ -1,0 +1,355 @@
+@import 'tailwindcss';
+
+@theme {
+  /* ---- Type ---- */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+
+  /* ---- Ink — deep, cool-navy surfaces ---- */
+  --color-ink-950: #04060b;
+  --color-ink-900: #060a13;
+  --color-ink-850: #0a101e;
+  --color-ink-800: #0d1526;
+  --color-ink-700: #141f36;
+  --color-ink-600: #1b2a49;
+
+  /* ---- Mist — cool blue-grey text ---- */
+  --color-mist-50: #f3f7fc;
+  --color-mist-100: #e7eef7;
+  --color-mist-200: #d3deed;
+  --color-mist-300: #b7c3d6;
+  --color-mist-400: #93a2bb;
+  --color-mist-500: #6e7d99;
+  --color-mist-600: #4a5874;
+
+  /* ---- Bio — bio-luminescent teal (primary) ---- */
+  --color-bio-300: #84f2d9;
+  --color-bio-400: #46e6c3;
+  --color-bio-500: #1fd3b0;
+  --color-bio-600: #12a98c;
+  --color-bio-700: #0e8a73;
+
+  /* ---- Ion — electric blue ---- */
+  --color-ion-300: #9dbdff;
+  --color-ion-400: #6fa1ff;
+  --color-ion-500: #4c7bff;
+  --color-ion-600: #3a5fe0;
+
+  /* ---- Helix — violet ---- */
+  --color-helix-300: #b6a6ff;
+  --color-helix-400: #9682ff;
+  --color-helix-500: #7a63f6;
+  --color-helix-600: #5e45e0;
+
+  /* ---- Animations ---- */
+  --animate-marquee: marquee 42s linear infinite;
+  --animate-marquee-fast: marquee 26s linear infinite;
+  --animate-float: float 16s ease-in-out infinite;
+  --animate-float-slow: float 26s ease-in-out infinite;
+  --animate-spin-slow: spin 28s linear infinite;
+  --animate-pulse-dot: pulse-dot 2.6s ease-in-out infinite;
+  --animate-shimmer: shimmer 3.2s linear infinite;
+  --animate-scan: scan 4.5s ease-in-out infinite;
+  --animate-trace: trace 3.5s ease-in-out infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    33% {
+      transform: translate3d(3%, -4%, 0) scale(1.04);
+    }
+    66% {
+      transform: translate3d(-3%, 4%, 0) scale(0.97);
+    }
+  }
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 1;
+      box-shadow: 0 0 0 0 rgb(31 211 176 / 0.55);
+    }
+    50% {
+      opacity: 0.6;
+      box-shadow: 0 0 0 7px rgb(31 211 176 / 0);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% center;
+    }
+    to {
+      background-position: -200% center;
+    }
+  }
+  @keyframes scan {
+    0%,
+    100% {
+      transform: translateY(-120%);
+      opacity: 0;
+    }
+    12%,
+    88% {
+      opacity: 1;
+    }
+    50% {
+      transform: translateY(240%);
+    }
+  }
+  @keyframes trace {
+    0% {
+      stroke-dashoffset: 600;
+    }
+    60% {
+      stroke-dashoffset: 0;
+    }
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                 */
+/* ------------------------------------------------------------------ */
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-padding-top: 6rem;
+  /* Guard the viewport itself, not just <body>. A too-wide descendant makes
+     the *document* scroll horizontally (body overflow-x:hidden can't stop that),
+     which shifts the page right on load and clips left edges. This keeps
+     scrollLeft at 0 no matter what escapes its container. */
+  overflow-x: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  background-color: var(--color-ink-950);
+  color: var(--color-mist-100);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgb(31 211 176 / 0.28);
+  color: var(--color-mist-50);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-bio-500);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Touch safeguards — prevent magnetic/tilt from capturing touch gestures */
+@media (pointer: coarse) {
+  .magnetic-wrapper,
+  .tilt-card,
+  [data-magnetic],
+  [data-tilt] {
+    touch-action: manipulation;
+  }
+}
+
+/* Global touch-action for elements that use pointer interactions */
+[data-magnetic],
+[data-tilt],
+.magnetic-wrapper,
+.tilt-card {
+  touch-action: pan-y pinch-zoom;
+}
+
+@media (pointer: fine) {
+  [data-magnetic],
+  [data-tilt],
+  .magnetic-wrapper,
+  .tilt-card {
+    touch-action: none;
+  }
+}
+
+/* On touch devices, 3D canvases don't need pointer parallax — let touches
+   pass through so the page scrolls normally over them. */
+@media (pointer: coarse) {
+  canvas {
+    touch-action: pan-y pinch-zoom;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-ink-950);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink-700);
+  border-radius: 999px;
+  border: 2px solid var(--color-ink-950);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ink-600);
+}
+
+/* Fixed/sticky elements: use 100% not 100vw to avoid scrollbar-width mismatch */
+.fixed.inset-x-0,
+.fixed.inset-x-0 > *,
+.sticky.inset-x-0 {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Reusable component classes                                          */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+  .text-gradient {
+    background-image: linear-gradient(
+      100deg,
+      var(--color-bio-400) 0%,
+      var(--color-ion-400) 42%,
+      var(--color-helix-400) 78%,
+      var(--color-bio-400) 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .text-shimmer {
+    background-image: linear-gradient(
+      100deg,
+      var(--color-bio-300) 0%,
+      var(--color-mist-50) 30%,
+      var(--color-helix-300) 60%,
+      var(--color-bio-300) 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: var(--animate-shimmer);
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 font-mono text-[0.7rem] font-medium uppercase tracking-[0.28em] text-bio-400;
+  }
+
+  .glass {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.02));
+    border: 1px solid rgb(255 255 255 / 0.08);
+    backdrop-filter: blur(14px);
+  }
+
+  .card-surface {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.015));
+    border: 1px solid rgb(255 255 255 / 0.08);
+    transition:
+      border-color 0.45s ease,
+      background 0.45s ease,
+      transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.45s ease;
+  }
+
+  .card-surface:hover {
+    border-color: rgb(31 211 176 / 0.35);
+    box-shadow:
+      0 24px 60px -24px rgb(0 0 0 / 0.8),
+      0 0 0 1px rgb(31 211 176 / 0.08);
+    transform: translateY(-4px);
+  }
+
+  .hairline {
+    border-color: rgb(255 255 255 / 0.08);
+  }
+
+  .glow-teal {
+    box-shadow:
+      0 0 24px -6px rgb(31 211 176 / 0.55),
+      0 0 80px -20px rgb(31 211 176 / 0.4);
+  }
+}
+
+/* Respect users who prefer reduced motion — freeze decorative animation */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Mobile spacing improvements */
+@media (max-width: 639px) {
+  section {
+    padding-top: 4rem !important;
+    padding-bottom: 4rem !important;
+  }
+  .lg\:py-32 { padding-top: 5rem !important; padding-bottom: 5rem !important; }
+  .lg\:py-28 { padding-top: 4.5rem !important; padding-bottom: 4.5rem !important; }
+  .lg\:py-24 { padding-top: 4rem !important; padding-bottom: 4rem !important; }
+  .mt-24 { margin-top: 3.5rem !important; }
+  .mt-20 { margin-top: 3rem !important; }
+  .lg\:mt-28 { margin-top: 3.5rem !important; }
+  .lg\:mt-24 { margin-top: 3rem !important; }
+  .mt-16 { margin-top: 2.5rem !important; }
+  .mt-12 { margin-top: 2rem !important; }
+  .mt-8 { margin-top: 1.5rem !important; }
+  .mt-6 { margin-top: 1.25rem !important; }
+  .gap-8 { gap: 1.5rem !important; }
+  .gap-12 { gap: 2rem !important; }
+  .gap-14 { gap: 2.5rem !important; }
+  .px-5 { padding-left: 1rem !important; padding-right: 1rem !important; }
+  .px-8 { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
+}
+
+/* Slightly increased contrast for text and cards */
+.card-surface {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.025));
+  border: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.card-surface:hover {
+  border-color: rgb(31 211 176 / 0.45);
+  box-shadow:
+    0 24px 60px -24px rgb(0 0 0 / 0.85),
+    0 0 0 1px rgb(31 211 176 / 0.12);
+  transform: translateY(-4px);
+}
+
+.hairline {
+  border-color: rgb(255 255 255 / 0.1);
+}
+
+.text-mist-300 { color: #c5d0e0 !important; }
+.text-mist-400 { color: #a8b4c8 !important; }
+.text-mist-500 { color: #8593a8 !important; }
